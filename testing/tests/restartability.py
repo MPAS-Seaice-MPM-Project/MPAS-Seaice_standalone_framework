@@ -6,6 +6,30 @@ import cftime
 
 #-------------------------------------------------------------------------
 
+def copy_run_directory(srcDir, dstDir):
+
+    # copy a run directory, re-creating sym links (forcing, grid, executable)
+    # rather than copying the files they point to; regular files such as
+    # restart files, namelists and streams files are copied
+    os.mkdir(dstDir)
+
+    for root, dirs, files in os.walk(srcDir):
+
+        relRoot = os.path.relpath(root, srcDir)
+        dstRoot = os.path.normpath(os.path.join(dstDir, relRoot))
+
+        for name in dirs + files:
+            src = os.path.join(root, name)
+            dst = os.path.join(dstRoot, name)
+            if (os.path.islink(src)):
+                os.symlink(os.path.realpath(src), dst)
+            elif (os.path.isdir(src)):
+                os.mkdir(dst)
+            else:
+                shutil.copy2(src, dst)
+
+#-------------------------------------------------------------------------
+
 def restartability(mpasDevelopmentDir,
                    SAFrameDirDev,
                    domainsDir,
@@ -146,7 +170,7 @@ def restartability(mpasDevelopmentDir,
                               "attributeName":"filename_template",
                               "newValue":newFileName})
 
-    os.system("cp -rf restart1 restart2")
+    copy_run_directory("restart1", "restart2")
     if (restart_model("restart2",
                       nmlChanges,
                       streamChanges,
