@@ -45,6 +45,11 @@
    <var name="indexToCellIDMP"/>
    <var name="procIDParticle"/>
    <var name="posnMP"/>
+   <var name="iceAreaCellMP"/>
+   <var name="iceVolumeCellMP"/>
+   <var name="snowVolumeCellMP"/>
+   <var name="areaMP"/>
+
 </stream>
 
 <immutable_stream name="LYqSixHourlyForcing"
