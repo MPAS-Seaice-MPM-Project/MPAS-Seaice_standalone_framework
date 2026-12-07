@@ -26,8 +26,8 @@ def iceberg_meltrates_by_region(filenameTemplate,
     yVertex = fileMesh.variables["yVertex"][:]
     zVertex = fileMesh.variables["zVertex"][:]
     areaCell = fileMesh.variables["areaCell"][:]
-    latVertex = np.degrees(fileMesh.variables["latVertex"][:])
-    lonVertex = np.degrees(fileMesh.variables["lonVertex"][:])
+    latVertex = fileMesh.variables["latVertex"][:]
+    lonVertex = fileMesh.variables["lonVertex"][:]
     latEdge = fileMesh.variables["latEdge"][:]
 
     fileMesh.close()
