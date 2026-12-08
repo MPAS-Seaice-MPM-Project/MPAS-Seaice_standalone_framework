@@ -33,6 +33,8 @@
         <var name="icebergMeltRateCellByRegion"/>
         <var name="bathymetry"/>
         <var name="calvingRegionNames"/>
+	<var name="totalMeltRate"/>
+	<var name="totalCalvingRate"/>
 </stream>
 
 <stream name="icebergsOut"

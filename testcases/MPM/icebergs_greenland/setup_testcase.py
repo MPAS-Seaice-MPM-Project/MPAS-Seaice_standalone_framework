@@ -13,7 +13,7 @@ def setup_testcase():
     os.system("python %s" %(domainScript))
 
     os.symlink("../icebergs_antarctica/namelist.seaice.wagner_momentum.noseaice","namelist.seaice")
-    os.symlink("../icebergs_antarctica/streams.seaice","streams.seaice")
+    os.symlink("../icebergs_antarctica/streams.seaice.standard","streams.seaice")
 
     os.symlink("calving_mpas_greenland_no_regions.nc","calving_mpas.nc")
 
