@@ -6,6 +6,7 @@ import numpy as np
 import argparse
 from grounding_tests import groundingTestcases, plot_grounding_test
 from seaice_stress_tests import seaiceStressTestcases, plot_seaice_stress_test
+from coastal_tests import coastalTestcases, plot_coastal_test
 
 #-------------------------------------------------------------------------------
 
@@ -483,6 +484,8 @@ def plot_testcase(testcase):
         plot_grounding_test(testcase)
     elif (testcase in seaiceStressTestcases):
         plot_seaice_stress_test(testcase)
+    elif (testcase in coastalTestcases):
+        plot_coastal_test(testcase)
 
 #-------------------------------------------------------------------------------
 
@@ -503,7 +506,7 @@ def plot_results(testcase):
                      "seaice_force_mid_conc",
                      "seaice_force_high_conc",
                      "grounding",
-                     "grounding_force"] + groundingTestcases + seaiceStressTestcases
+                     "grounding_force"] + groundingTestcases + seaiceStressTestcases + coastalTestcases
 
         for testcase in testcases:
             plot_testcase(testcase)

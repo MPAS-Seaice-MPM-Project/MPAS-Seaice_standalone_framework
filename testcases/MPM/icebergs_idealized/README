@@ -18,16 +18,22 @@ Requirements:
     (the spherical grid and graph files are linked from
     $MPAS_SEAICE_STANDALONE_DATA/testcases/strain_stress_divergence)
   * python with numpy, netCDF4, matplotlib and colorama
+  * MPAS_TOOLS_DIR set to an MPAS-Tools checkout with MpasCellCuller.x
+    built (for the coastal grid)
 
 Run all tests:
   python run_testcase.py
+
+Run selected tests:
+  python run_testcase.py -t <testcase> [<testcase> ...]
 
 Replot a single test from existing output:
   python plot_results.py -t <testcase>
 
 Each test writes its output to output_<testcase>/ and its plots to
-results_<testcase>*.png. The grounding (grnd_*) and sea ice stress
-(seaice_stress_*) tests also print a PASS/FAIL line for each check.
+results_<testcase>*.png. The grounding (grnd_*), sea ice stress
+(seaice_stress_*) and coastal (coast_*, motion_limit_none) tests also print
+a PASS/FAIL line for each check.
 
 
 Files
@@ -40,6 +46,8 @@ grounding_tests.py      definitions, file generation and checks for the
                         grnd_* tests
 seaice_stress_tests.py  definitions, file generation and checks for the
                         seaice_stress_* tests
+coastal_tests.py        coastal grid, definitions, file generation and
+                        checks for the coast_* and motion_limit_none tests
 
 namelist.seaice.<testcase>, streams.seaice.<testcase>
                         namelist and streams files for the basic tests. The
@@ -291,3 +299,58 @@ Checks for every test:
 plus the test specific checks listed above. On grounded (stopped) steps the
 stored grounding force is the force needed to stop the iceberg, so the
 iceberg momentum balance closes exactly on those steps.
+
+
+Coastal movement tests (coast_*)
+--------------------------------
+
+These test config_iceberg_coastal_movement_type = "fixed" and "slip". The
+coastline is made by culling land cells from the 10242 cell global sphere
+mesh (grid_coast.nc, created with MpasCellCuller.x, so MPAS_TOOLS_DIR must
+be set). The land is an east block (longitude > 0.1 rad) and a north block
+(latitude > 0.9 rad) meeting at an inside corner at (0.9, 0.1) rad, giving a
+zigzag north-south coast along the cell edges, an east-west coast and a bay
+corner. Runs use hourly output.
+
+With config_iceberg_velocity_update_type = "none" the iceberg velocity is
+the initial velocity, changed only by the coastal movement, so these tests
+check the coastal geometry alone. The "drag" tests use the momentum solver
+with ocean drag only, so the iceberg is pushed into the coast every step.
+
+  testcase           coastal  velocity  start (lat, lon)  velocity (m/s)     expected
+  coast_fixed        fixed    none      (0.6, 0.0)        iceberg (5, 0)     stops at the coast and stays there with zero velocity
+  coast_slip         slip     none      (0.45, 0.0)       iceberg (5, 2)     reaches the coast and slides north along it
+  coast_slip_corner  slip     none      (0.8, 0.0)        iceberg (2, 3)     slides into the bay corner and slows there
+  coast_slip_drag    slip     momentum  (0.5, 0.07)       ocean (0.5, 0.5)   pushed into the coast, slides north along it
+  coast_fixed_drag   fixed    momentum  (0.6, 0.07)       ocean (0.5, 0)     pushed into the coast, held at the coast with zero velocity
+  motion_limit_none  slip     none      (0.6, -0.5)       iceberg (50, 0)    speed above the motion limit stops the model
+
+A coastal iceberg is moved to where its path crosses the coast and placed
+icebergCoastalOffset (1 mm) inside it, so an iceberg in contact with the
+coast should be exactly 1 mm from the nearest coastal edge.
+
+Checks, for every test except motion_limit_none:
+  * no NaN or Inf in the output and the run completes
+  * the iceberg stays on the earth radius to rounding error
+  * the iceberg is never on land (the nearest cell centre of the unculled
+    mesh is never a land cell)
+  * the iceberg reaches the coast, and when in contact (within 1 cm) it is
+    1 mm from the coast to within 1e-4 m: no gap between iceberg and coast
+plus
+  * fixed: zero velocity in contact, and the iceberg stays at the coast
+  * slip, velocity "none": the stored velocity is along the coast
+    (|normal velocity| / speed < 1e-3). It is exactly along the coast after
+    a slip correction, but a fixed u, v in the local east/north frame turns
+    by about dlon sin(lat) (~2e-4) relative to the coast each step.
+  * slip: the iceberg slides north along the coast and keeps moving, or for
+    coast_slip_corner ends within 300 km of the corner and slows down
+  * slip, momentum: in contact with the coast for most of the run after
+    first contact
+  * slip: the number of fallbacks to fixed coastal movement in the log is
+    reported
+motion_limit_none checks that "Iceberg motion exceeded limit" is in the
+error log and the iceberg did not move. The logs of each test are copied
+to output_<testcase>/.
+
+Run only the coastal tests:
+  python run_testcase.py -t coast_fixed coast_slip coast_slip_corner coast_slip_drag coast_fixed_drag motion_limit_none
