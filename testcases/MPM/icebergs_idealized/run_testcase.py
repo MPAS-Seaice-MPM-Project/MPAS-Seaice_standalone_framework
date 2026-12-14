@@ -6,12 +6,15 @@ from get_testcase_data_spherical import get_testcase_data_spherical
 from plot_results import plot_testcase
 from grounding_tests import groundingTestcases, write_grounding_test_files
 from seaice_stress_tests import seaiceStressTestcases, write_seaice_stress_test_files
+from coastal_tests import coastalTestcases, write_coastal_test_files
 
 import numpy as np
 from netCDF4 import Dataset
 from math import pi
 import os
 import shutil
+import glob
+import argparse
 
 #-------------------------------------------------------------------------------
 
@@ -203,7 +206,7 @@ def write_ic_file_grounding(nCells, lat):
 
 #-------------------------------------------------------------------------------
 
-def run_testcase():
+def run_testcase(testcasesRun=None):
 
     nCells = 2562
 
@@ -259,6 +262,10 @@ def run_testcase():
     print("=========================")
     write_seaice_stress_test_files(nCells, nVertices, maxEdges)
 
+    print("Coastal test files")
+    print("==================")
+    write_coastal_test_files()
+
     testcases = ["air_drag",
                  "ocean_drag",
                  "coriolis",
@@ -268,7 +275,10 @@ def run_testcase():
                  "seaice_force_mid_conc",
                  "seaice_force_high_conc",
                  "grounding",
-                 "grounding_force"] + groundingTestcases + seaiceStressTestcases
+                 "grounding_force"] + groundingTestcases + seaiceStressTestcases + coastalTestcases
+
+    if (testcasesRun is not None):
+        testcases = [testcase for testcase in testcases if testcase in testcasesRun]
 
     print("Individual test cases")
     print("=====================")
@@ -292,10 +302,22 @@ def run_testcase():
         shutil.rmtree("output", ignore_errors=True)
         shutil.rmtree("output_%s" %(testcase), ignore_errors=True)
 
+        # remove logs from previous runs
+        for filename in glob.glob("log.seaice.*"):
+            os.remove(filename)
+
         cmd = "../../../../MPAS-Seaice-MPM/components/mpas-seaice/seaice_model"
         os.system(cmd)
 
-        os.rename("output", "output_%s" %(testcase))
+        # a test expected to stop the model may not create output
+        if (os.path.isdir("output")):
+            os.rename("output", "output_%s" %(testcase))
+        else:
+            os.makedirs("output_%s" %(testcase))
+
+        # keep the logs, which some tests check
+        for filename in glob.glob("log.seaice.*"):
+            shutil.copy(filename, "output_%s" %(testcase))
 
         plot_testcase(testcase)
 
@@ -303,4 +325,11 @@ def run_testcase():
 
 if __name__ == "__main__":
 
-    run_testcase()
+    parser = argparse.ArgumentParser(description='')
+
+    parser.add_argument('-t', dest='testcases', nargs='+', default=None,
+                        help='run only these test cases (default all)')
+
+    args = parser.parse_args()
+
+    run_testcase(args.testcases)
