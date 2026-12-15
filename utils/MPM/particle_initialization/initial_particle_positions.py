@@ -266,6 +266,12 @@ def in_geom(x,
             iceArea = 1.0
             iceVolume = 1.0
 
+    elif (geomType == 'block'):
+        if (x < 1050000 and x > 0 and y < 700000 and y > 100000):
+            in_geom = True
+            iceArea = 1.0
+            iceVolume = 1.0
+
     elif (geomType == 'square'):
         if (x < 100000 and x > 0 and y < 120000 and y > 20000):
             in_geom = True
@@ -386,10 +392,10 @@ def place_particles_in_cell(particleInitType,
 
             # placement limits decrease in size by 5% so particles not on boundary
             # of regular planar polygons
-            xminUse = xmin - 0.05 * (xmax-xmin)
-            xmaxUse = xmax + 0.05 * (xmax-xmin)
-            yminUse = ymin - 0.05 * (ymax-ymin)
-            ymaxUse = ymax + 0.05 * (ymax-ymin)
+            xminUse = xmin + 0.05 * (xmax-xmin)
+            xmaxUse = xmax - 0.05 * (xmax-xmin)
+            yminUse = ymin + 0.05 * (ymax-ymin)
+            ymaxUse = ymax - 0.05 * (ymax-ymin)
 
             dx = (xmaxUse-xminUse) / float(npart) / 2.0
             dy = (ymaxUse-yminUse) / float(npart) / 2.0
