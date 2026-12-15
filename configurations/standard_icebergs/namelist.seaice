@@ -61,7 +61,7 @@
     config_use_column_physics = false
     config_use_prescribed_ice = false
     config_use_prescribed_ice_forcing = false
-    config_use_mpm_icebergs = true
+    config_use_particle_icebergs = true
 /
 &forcing
     config_atmospheric_forcing_type = 'CORE'
@@ -125,7 +125,7 @@
     config_mpm_assembly_test = false
     config_mpm_polympo_init_test = false
 /
-&mpm_icebergs
+&particle_icebergs
     config_iceberg_minimum_array_size = 16
     config_iceberg_array_growth_factor = 1.5
     config_iceberg_coastal_movement_type = "slip"
@@ -137,7 +137,7 @@
     config_iceberg_couple_freshwater_flux = false
     config_iceberg_couple_heat_flux = false
 /
-&mpm_icebergs_creation
+&particle_icebergs_creation
     config_iceberg_read_in_from_file_at_start = false
     config_iceberg_initial_height = 250.0
     config_minimum_iceberg_area = 1e6
@@ -148,12 +148,12 @@
     config_create_icebergs_during_simulation = true
     config_iceberg_generation_type = "category"
 /
-&mpm_icebergs_ablation
+&particle_icebergs_ablation
     config_iceberg_use_surface_wave_ablation = true
     config_iceberg_use_bouyant_convection_ablation = true
     config_iceberg_use_basal_melt_ablation = true
 /
-&mpm_icebergs_velocity
+&particle_icebergs_velocity
     config_iceberg_velocity_update_type = "analytical"
     config_iceberg_use_coriolis_force = true
     config_iceberg_use_air_drag_force = true
@@ -170,7 +170,7 @@
     config_iceberg_wavelength_cutoff_coefficient = 0.125
     config_iceberg_wavelength_upper_limit_coefficient = 0.25
 /
-&mpm_icebergs_grounding
+&particle_icebergs_grounding
     config_iceberg_grounding_type = "simple"
     config_iceberg_use_grounding_sediment_force = true
     config_iceberg_use_grounding_gravity_force = true
@@ -181,7 +181,7 @@
     config_iceberg_sediment_density = 1.8e3
     config_iceberg_sediment_depth = 8.0
 /
-&mpm_icebergs_seaice_force
+&particle_icebergs_seaice_force
     config_iceberg_use_seaice_force = true
     config_iceberg_seaice_capture_type = "pressure_concentration"
     config_iceberg_seaice_force_type = "drag"
