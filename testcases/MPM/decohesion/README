@@ -1,0 +1,15 @@
+The bar geometry has mp's in the region x < 160000 and x > 0 and y < 160000 and y > 80000
+(160 km by 80 km).  Used for volume_conservation, bar_with_tension_or_shear and refreeze_bar.
+
+The block geometry has mp's in the region x < 1050000 and x > 0 and y < 700000 and y > 100000
+(1050 km by 800 km) and matches the geometry in Peterson, et al., 2012. Used for refreeze_block.
+
+The square geometry has mp's in the region x < 100000 and x > 0 and y < 120000 and y > 20000
+(100 km by 100 km). Used for the (small) compression test.
+
+The BBMsquare geometry has mp's in the region x < 1000000 and x > 0 and y < 1020000 and y > 20000
+(1000 km by 1000 km) and matches the domain in Olason et al., 2025 The next generation sea-ice model neXtSIM, version 2
+https://doi.org/10.5194/egusphere-2024-3521. Used for BBM_compression test.
+
+The disk geometry has mp's in (x-0.25)*(x-0.25)+(y-0.25)*(y-0.25) < 0.04 or (x-0.75)*(x-0.75)+(y-0.75)*(y-0.75) < 0.04
+Two disks centered at (0.25, 0.25) and (0.75,0.75) and radius 0.2.  Used for disk impact test.
