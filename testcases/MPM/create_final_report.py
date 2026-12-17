@@ -1,12 +1,38 @@
 from pypdf import PdfReader, PdfWriter, PageObject, PdfWriter
 import img2pdf
 import os
+import io
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+HEADER_HEIGHT = 60  # points
+
+#-------------------------------------------------------------------------------
+
+def make_header_page(total_width, header_height, title, left_label, right_label, split):
+    """Render a one-page PDF containing the header text, sized in points."""
+
+    fig = plt.figure(figsize=(total_width/72, header_height/72))
+    fig.text(0.5, 0.75, title, ha="center", va="center", fontsize=14, weight="bold")
+    fig.text(split/2/total_width, 0.30, left_label, ha="center", va="center",
+             fontsize=12, color="tab:blue")
+    fig.text((split + (total_width - split)/2)/total_width, 0.30, right_label,
+             ha="center", va="center", fontsize=12, color="tab:red")
+    buf = io.BytesIO()
+    fig.savefig(buf, format="pdf")
+    plt.close(fig)
+    buf.seek(0)
+    return PdfReader(buf).pages[0]
 
 #-------------------------------------------------------------------------------
 
 def stitch_pdfs_side_by_side(pdf1_path,
                              pdf2_path,
-                             output_path):
+                             output_path,
+                             title="",
+                             left_label="",
+                             right_label=""):
 
     reader1 = PdfReader(pdf1_path)
     reader2 = PdfReader(pdf2_path)
@@ -27,11 +53,16 @@ def stitch_pdfs_side_by_side(pdf1_path,
     max_height = max(height1, height2)
 
     # Create the modern blank layout page
-    new_page = PageObject.create_blank_page(width=total_width, height=max_height)
+    new_page = PageObject.create_blank_page(width=total_width, height=max_height + HEADER_HEIGHT)
 
     # Merge pages onto the canvas
     new_page.merge_page(page1)
     new_page.merge_translated_page(page2, tx=width1, ty=0)
+
+    # Header with testcase and side labels on top
+    header = make_header_page(float(total_width), HEADER_HEIGHT, title,
+                              left_label, right_label, float(width1))
+    new_page.merge_translated_page(header, tx=0, ty=max_height)
 
     # Write out the final canvas
     writer.add_page(new_page)
@@ -67,7 +98,10 @@ def create_final_report():
         filename1 = "./" + testcases[testcase]["testcaseLocation"] + "/" + testcases[testcase]["plotFilename"]
         filename2 =  "./baseline_plots/" + testcases[testcase]["plotFilename"]
 
-        stitch_pdfs_side_by_side(filename1, filename2, "tmp.pdf")
+        stitch_pdfs_side_by_side(filename1, filename2, "tmp.pdf",
+                                 title=testcases[testcase]["testcaseLocation"] + "  -  " + testcases[testcase]["plotFilename"],
+                                 left_label="NEW RUN",
+                                 right_label="BASELINE (baseline_plots)")
 
         writer.append("tmp.pdf")
 
