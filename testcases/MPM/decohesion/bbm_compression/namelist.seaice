@@ -59,7 +59,7 @@
     config_use_advection = true
     config_use_forcing = false
     config_use_column_physics = true
-    config_use_mpm_icebergs = false
+    config_use_particle_icebergs = false
     config_use_prescribed_ice = false
     config_use_prescribed_ice_forcing = false
 /
