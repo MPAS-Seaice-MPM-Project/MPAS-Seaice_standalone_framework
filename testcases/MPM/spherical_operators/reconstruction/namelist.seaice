@@ -114,6 +114,7 @@
 &mpm
     config_use_mpm_velocity_solver = true
     config_use_mpm_freeze_melt = false
+    config_mpm_map_output_to_cells = false
     config_mpm_create_particles = false
     config_mpm_particle_init_type = 'number'
     config_mpm_particle_posn_init_type = 'even'
